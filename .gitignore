@@ -1,0 +1,29 @@
+# Binaries & build artifacts
+/bin/
+/dist/
+/build/
+*.exe
+*.out
+*.test
+*.apk
+*.ipk
+*.tar.gz
+
+# Runtime secrets, subscriptions, caches, logs, diagnostics
+*.secret
+*.key
+*.pem
+*subscription*
+*config.yaml.bak*
+/tmp/
+*.log
+*.jsonl
+diagnostics-raw/
+cache-snapshot*.json
+
+# Go & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage.out

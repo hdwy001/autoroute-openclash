@@ -1,0 +1,28 @@
+{
+	"luci-app-autoroute": {
+		"description": "Grant access to AutoRoute for OpenClash LuCI interface (strict read/write split)",
+		"read": {
+			"ubus": {
+				"autoroute": [
+					"status",
+					"cache_list",
+					"logs",
+					"doctor"
+				]
+			},
+			"uci": [ "autoroute" ]
+		},
+		"write": {
+			"ubus": {
+				"autoroute": [
+					"cache_clear",
+					"cache_delete",
+					"test_domain",
+					"disable",
+					"rollback"
+				]
+			},
+			"uci": [ "autoroute" ]
+		}
+	}
+}

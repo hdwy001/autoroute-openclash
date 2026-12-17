@@ -1,0 +1,61 @@
+{
+	"admin/services/autoroute": {
+		"title": "AutoRoute",
+		"order": 65,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-autoroute" ],
+			"uci": { "autoroute": true }
+		}
+	},
+	"admin/services/autoroute/overview": {
+		"title": "Overview",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "autoroute/overview"
+		}
+	},
+	"admin/services/autoroute/cache": {
+		"title": "Cache",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "autoroute/cache"
+		}
+	},
+	"admin/services/autoroute/lists": {
+		"title": "Lists & Groups",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "autoroute/lists"
+		}
+	},
+	"admin/services/autoroute/settings": {
+		"title": "Settings",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "autoroute/settings"
+		}
+	},
+	"admin/services/autoroute/logs": {
+		"title": "Logs",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "autoroute/logs"
+		}
+	},
+	"admin/services/autoroute/diagnostics": {
+		"title": "Diagnostics",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "autoroute/diagnostics"
+		}
+	}
+}

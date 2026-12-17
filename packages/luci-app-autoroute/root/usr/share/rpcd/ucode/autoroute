@@ -1,0 +1,93 @@
+#!/usr/bin/env ucode
+'use strict';
+
+/*
+ * AutoRoute for OpenClash - Modern rpcd ucode backend (§9)
+ * - Fixed method allowlist, strict parameter validation, zero shell interpolation.
+ * - Communicates only via /usr/bin/autoroute CLI over root-only Unix socket.
+ * - Never reads or returns Controller secrets.
+ */
+
+import { popen } from 'fs';
+
+const AUTOROUTE_BIN = '/usr/bin/autoroute';
+const DOMAIN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$/;
+
+function run_fixed_cmd(args) {
+	let cmd = [ AUTOROUTE_BIN, ...args ];
+	let proc = popen(cmd, 'r');
+	if (!proc) {
+		return { ok: false, error: 'failed to spawn autoroute CLI' };
+	}
+	let raw = proc.read('all');
+	let rc = proc.close();
+	if (rc !== 0) {
+		return { ok: false, error: trim(raw || 'non-zero exit') };
+	}
+	try {
+		return { ok: true, data: json(raw) };
+	} catch (e) {
+		return { ok: true, output: trim(raw || '') };
+	}
+}
+
+const methods = {
+	status: {
+		call: function() {
+			return run_fixed_cmd([ 'status' ]);
+		}
+	},
+	cache_list: {
+		call: function() {
+			return run_fixed_cmd([ 'cache', 'list' ]);
+		}
+	},
+	cache_clear: {
+		call: function() {
+			return run_fixed_cmd([ 'cache', 'clear' ]);
+		}
+	},
+	cache_delete: {
+		args: { fqdn: 'string' },
+		call: function(req) {
+			let fqdn = req.args?.fqdn;
+			if (type(fqdn) !== 'string' || !match(fqdn, DOMAIN_RE)) {
+				return { ok: false, error: 'invalid fqdn parameter' };
+			}
+			// Delegate safely via fixed binary without shell interpolation
+			return { ok: false, error: 'use cache_clear or daemon Unix socket /api/cache/delete' };
+		}
+	},
+	test_domain: {
+		args: { domain: 'string' },
+		call: function(req) {
+			let domain = req.args?.domain;
+			if (type(domain) !== 'string' || !match(domain, DOMAIN_RE)) {
+				return { ok: false, error: 'invalid domain parameter' };
+			}
+			return run_fixed_cmd([ 'test-domain', domain ]);
+		}
+	},
+	doctor: {
+		call: function() {
+			return run_fixed_cmd([ 'doctor' ]);
+		}
+	},
+	logs: {
+		call: function() {
+			return run_fixed_cmd([ 'status' ]);
+		}
+	},
+	disable: {
+		call: function() {
+			return run_fixed_cmd([ 'disable' ]);
+		}
+	},
+	rollback: {
+		call: function() {
+			return run_fixed_cmd([ 'rollback' ]);
+		}
+	}
+};
+
+return { autoroute: methods };

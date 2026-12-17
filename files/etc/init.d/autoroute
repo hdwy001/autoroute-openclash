@@ -1,0 +1,66 @@
+#!/bin/sh /etc/rc.common
+# AutoRoute for OpenClash - procd init script
+# Starts before OpenClash to ensure valid empty provider files exist synchronously (§6.1.2).
+# Actual START order must be verified against /etc/rc.d/*openclash* on target device.
+
+START=95
+STOP=10
+USE_PROCD=1
+
+PROG=/usr/bin/autoroute
+CONF=/etc/autoroute/config.json
+PROV_DIR=/tmp/autoroute/providers
+
+ensure_empty_providers() {
+    mkdir -p "$PROV_DIR" /var/run/autoroute
+    chmod 0750 "$PROV_DIR"
+    chmod 0700 /var/run/autoroute
+    if [ -x "$PROG" ]; then
+        "$PROG" init-providers -config "$CONF" >/dev/null 2>&1 || true
+    fi
+    # Fallback minimal valid YAML if binary unavailable during early boot
+    for f in autoroute_direct.yaml autoroute_proxy.yaml; do
+        if [ ! -f "$PROV_DIR/$f" ]; then
+            printf 'payload: []\n' > "$PROV_DIR/$f"
+            chmod 0640 "$PROV_DIR/$f"
+        fi
+    done
+}
+
+start_service() {
+    ensure_empty_providers
+
+    local enabled mode
+    config_load autoroute
+    config_get enabled main enabled 0
+    config_get mode main mode OFF
+
+    # Safe default: never start active daemon when disabled or mode=OFF (§7)
+    if [ "$enabled" != "1" ] || [ "$mode" = "OFF" ]; then
+        return 0
+    fi
+
+    # Check MemAvailable before starting (§8)
+    local mem_min mem_avail
+    config_get mem_min main mem_start_min_mib 40
+    mem_avail="$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 999)"
+    if [ "$mem_avail" -lt "$mem_min" ]; then
+        logger -t autoroute -p daemon.warn "MemAvailable (${mem_avail}MiB) < ${mem_min}MiB; refusing to start active daemon"
+        return 0
+    fi
+
+    procd_open_instance autoroute
+    procd_set_param command "$PROG" daemon -config "$CONF"
+    procd_set_param env GOMEMLIMIT=20MiB GOMAXPROCS=1
+    procd_set_param respawn 3600 5 3
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_set_param pidfile /var/run/autoroute/autoroute.pid
+    procd_close_instance
+}
+
+stop_service() {
+    if [ -x "$PROG" ]; then
+        "$PROG" rollback -config "$CONF" >/dev/null 2>&1 || true
+    fi
+}
