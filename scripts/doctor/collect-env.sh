@@ -75,10 +75,13 @@ fi
 
 # 仅读取进程有效 UID/GID、补充组、HomeDir(-d) 和 SAFE_PATHS（不导出进程环境）
 MIHOMO_PID="$(pidof clash_meta 2>/dev/null | awk '{print $1}' || true)"
-if [ -z "$MIHOMO_PID" ]; then
+if [ -z "${MIHOMO_PID:-}" ]; then
     MIHOMO_PID="$(pidof mihomo 2>/dev/null | awk '{print $1}' || true)"
 fi
-if [ -n "$MIHOMO_PID" ] && [ -r "/proc/$MIHOMO_PID/status" ]; then
+if [ -z "${MIHOMO_PID:-}" ]; then
+    MIHOMO_PID="$(pidof clash 2>/dev/null | awk '{print $1}' || true)"
+fi
+if [ -n "${MIHOMO_PID:-}" ] && [ -r "/proc/$MIHOMO_PID/status" ]; then
     emit "--- Mihomo PID $MIHOMO_PID process credentials ---"
     grep -E '^(Name|Uid|Gid|Groups|VmRSS):' "/proc/$MIHOMO_PID/status" 2>/dev/null | while IFS= read -r l; do emit "$l"; done || true
     if [ -r "/proc/$MIHOMO_PID/cmdline" ]; then
