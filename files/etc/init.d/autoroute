@@ -9,12 +9,16 @@ USE_PROCD=1
 
 PROG=/usr/bin/autoroute
 CONF=/etc/autoroute/config.json
-PROV_DIR=/tmp/autoroute/providers
+PROV_DIR=/etc/openclash/autoroute-providers
 
 ensure_empty_providers() {
-    mkdir -p "$PROV_DIR" /var/run/autoroute
+    mkdir -p "$PROV_DIR" /var/run/autoroute /tmp/autoroute
     chmod 0750 "$PROV_DIR"
     chmod 0700 /var/run/autoroute
+    # Mount an isolated 2 MiB tmpfs inside Mihomo HomeDir (satisfies SAFE_PATHS with zero flash wear)
+    if ! grep -qs " $PROV_DIR " /proc/mounts 2>/dev/null; then
+        mount -t tmpfs -o size=2m,mode=0750 tmpfs "$PROV_DIR" 2>/dev/null || true
+    fi
     if [ -x "$PROG" ]; then
         "$PROG" init-providers -config "$CONF" >/dev/null 2>&1 || true
     fi

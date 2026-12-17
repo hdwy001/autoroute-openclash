@@ -14,7 +14,10 @@ const AUTOROUTE_BIN = '/usr/bin/autoroute';
 const DOMAIN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$/;
 
 function run_fixed_cmd(args) {
-	let cmd = [ AUTOROUTE_BIN, ...args ];
+	let cmd = AUTOROUTE_BIN;
+	for (let a in args) {
+		cmd += ' ' + a;
+	}
 	let proc = popen(cmd, 'r');
 	if (!proc) {
 		return { ok: false, error: 'failed to spawn autoroute CLI' };
