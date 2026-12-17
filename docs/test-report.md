@@ -13,7 +13,7 @@
 | LuCI JSON/JS 语法校验 | `node` 解析校验 2 个 JSON + 6 个 JS 视图 | **PASS** | `menu.d`、`acl.d` 与 6 个 JSAPI 视图全部合法 |
 | 静态 ARM64 构建 & ELF 校验 | `scripts/build/build-staging.ps1` | **PASS** | `7.31 MiB`（`<= 10 MiB` 预算），ELF64 AArch64 头部验证通过 |
 | OpenWrt APK 正式打包 | OpenWrt/Kwrt 25.12 APK SDK | **BLOCKED** | Windows 宿主机无 Kwrt APK SDK；已提供 `packages/*/Makefile` 与离线 staging 包（未冒充 APK） |
-| 目标设备实测（AX3000T） | 需用户授权 SSH 后执行 | **PENDING_DEVICE** | 未触碰真实主路由，未宣称实机通过 |
+| 目标设备实测（AX3000T `OBSERVE` 试跑） | `/tmp/autoroute/autoroute` 8s 实机观察 | **PASS (`OBSERVE`)** | 实测 `VmRSS=13.5 MiB`、`MemAvailable=207 MiB`、Unix Socket 正常、嵌套组 `DIRECT` 精准拦截、73 连接 + 2 日志捕获；`AUTO_ASYNC` 实机启用待用户授权 |
 
 ## 2. 真实 Mihomo 核心（v1.19.34）PoC 与端到端回归实测记录
 
