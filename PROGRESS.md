@@ -19,6 +19,8 @@
 - [x] Phase 3：`internal/mihomo`、`internal/observe`（`/connections` + `/logs` + dnsmasq 解析 + 自探针过滤）、`internal/provider`（单写者防抖/限流/先撤旧再加新/部分失败回滚 + RAM file & loopback HTTP 后端）、`internal/openclash`（结构化 YAML 适配器 + 安全插入点 + `mihomo -t` 隔离校验与原配置复核）。
 - [x] 守护进程与运维安全门槛：`internal/daemon`、`cmd/autoroute`、`files/etc/config/autoroute`（默认 `OFF`）、`files/etc/init.d/autoroute`、`files/etc/init.d/autoroute-watchdog`、`scripts/rollback/watchdog-loop.sh`、`scripts/rollback/rollback.sh`。
 - [x] 批次 B：现代 LuCI 6 视图（`overview`, `cache`, `lists`, `settings`, `logs`, `diagnostics`）、读写分离 ACL、固定方法 `rpcd/ucode` 后端、`packages/*/Makefile`、ARM64 staging 脚本、`docs/test-report.md`、`README.md`、`CHANGELOG.md`。
+- [x] 端到端与核心回归套件（`tests/e2e_regression_test.go`）：真实 Mihomo 裸 FQDN 精确匹配反例（父/子/兄弟域不误命中）、代理组运行时切 `DIRECT` 即时 `PATH_UNVERIFIED` 拦截、守护进程 + 控制面 API 零密钥泄露 + 毫秒级紧急回滚清空、2000 LRU 与 500 突发满队列非阻塞压测全部 PASS。
+- [x] GitHub 推送：已推送至 `https://github.com/hdwy001/autoroute-openclash`（`main` 分支）。
 
 ## 阻塞与待用户确认项
 1. **目标设备实测（BLOCKED / 待授权）**：尚未连接 Xiaomi Mi Router AX3000T / Kwrt 25.12.0-rc2；需主人授权只读 SSH 采集后方可填写目标设备实测值并评估实机验收。

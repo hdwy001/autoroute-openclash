@@ -15,7 +15,7 @@
 | OpenWrt APK 正式打包 | OpenWrt/Kwrt 25.12 APK SDK | **BLOCKED** | Windows 宿主机无 Kwrt APK SDK；已提供 `packages/*/Makefile` 与离线 staging 包（未冒充 APK） |
 | 目标设备实测（AX3000T） | 需用户授权 SSH 后执行 | **PENDING_DEVICE** | 未触碰真实主路由，未宣称实机通过 |
 
-## 2. 真实 Mihomo 核心（v1.19.34）PoC 实测记录
+## 2. 真实 Mihomo 核心（v1.19.34）PoC 与端到端回归实测记录
 
 1. **PoC-1 Fake-IP 时序**：`poc-fakeip.example.com -> 198.18.0.4`，上游计数 `fastHits=0 slowHits=0`（证实 Fake-IP 命中时不触发上游 DNS）。
 2. **PoC-2 并列 nameserver 行为**：`filtered.example.com -> 93.184.216.34`，上游计数 `fastHits=1 slowHits=1`（证实 Mihomo 并列 nameserver 并发请求，不可当作严格主备）。
@@ -27,6 +27,10 @@
 5. **PoC-5 Unicode/Emoji 策略组与安全插入点**：`🚀 节点选择` 配合结构化 YAML 序列化及 `AND,((NETWORK,TCP),(DST-PORT,443),(RULE-SET,autoroute_proxy)),🚀 节点选择` 通过 `mihomo -t`；规则插入点位于 `MATCH` 前并保留高优先级规则（如 `ai.openai.com`）；逗号/引号危险组名在 `config.Validate` 被拒绝。
 6. **PoC-6 信号观察覆盖率**：100/100 受控唯一 FQDN 事件全部捕获（100%），10/10 自探针 Listener 事件全部过滤。
 7. **PoC-7 候选配置生命周期校验**：缺失策略组由 `Adapter.GeneratePreview` 提前阻断；损坏的 `RULE-SET` 候选配置被 `mihomo -t` 拒绝，同时自动验证原 `base.yaml` 仍有效。
+8. **回归-1 裸 FQDN 精确匹配反例（真实 Mihomo）**：发布 `sub.exact.example` 至 `autoroute_proxy` 后实测：`sub.exact.example` 命中 `PROXY`，而父域 `exact.example`、子域 `deep.sub.exact.example`、兄弟域 `other.exact.example` 均未误命中。
+9. **回归-2 代理组运行时切 DIRECT 失效拦截**：通过 Controller `PUT /proxies/PROXY` 将组切为 `DIRECT` 后，`PathVerifier` 立即返回 `PATH_UNVERIFIED` 并阻止动态发布。
+10. **回归-3 守护进程 E2E + 控制面安全 + 紧急回滚**：完整 `daemon.Daemon` 连接真实 Mihomo 启动，`/api/status` 核实零 secret 泄露，调用 `/api/disable` 在毫秒级（`< 10s` 目标）切回 `OFF` 并清空 Mihomo 内动态 provider（`ruleCount=0`）。
+11. **回归-4 队列满载与 2000 LRU 压测**：2500 条写入后 LRU 稳定封顶 2000；500 次并发突发压入 128 容量队列总耗时 `531.6µs`（零阻塞，正常溢出丢弃 370 条）。
 
 ## 3. 构建产物校验
 
